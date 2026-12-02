@@ -77,6 +77,7 @@ npm test
 
 ## Doğrulama
 
+- 2 Aralık 2026: [Son teslim kontrolü](docs/SON_KONTROL.md). `npm test` **105/105**, güncel kaynakla Metro/JSDOM **20/20**; `expo-doctor` **19/20**, `expo install --check` Expo `58.0.26 → ~58.1.0` farkıyla başarısız. APK indirme/hash ve emülatöre kurulum doğrulandı; tam Android tekrarı `System UI` ANR nedeniyle **BLOCKED**. En az 10 farklı gerçek Git çalışma günü şartı henüz tamamlanmadı; proje bugün teslim için hazır sayılmaz. Bu oturumda yalnız inceleme belgelerinin commit/push işlemi onaylandı; Expo ve Android doğrulaması ayrı oturuma bırakıldı.
 - 28 Kasım 2026: `npm test` **105/105**; ayrı eğitim kopyalarında **30/30 patch** uygulama/geri alma kontrolü, Metro web derlemesi ve görev grubu kontrolü başarılı. Kapsam ve telefon testi sınırları [Phase 8 raporunda](docs/pratik/DOGRULAMA.md).
 - 27 Kasım 2026: `npm test` **105/105** başarılı. Git arşivinden ayrı klasöre çıkarılan kaynakta `npm ci` ve aynı **105/105** test de başarılı.
 - 27 Kasım: EAS `preview` APK derlemesi başarılı; arşiv bütünlüğü, paket/sürüm bilgileri ve APK v2 imzası doğrulandı.
