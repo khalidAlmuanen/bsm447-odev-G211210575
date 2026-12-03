@@ -55,6 +55,67 @@ Resmî başvuru: [Expo sürüm yükseltme rehberi](https://docs.expo.dev/workflo
 - Önceki 27 Kasım APK testleri tarihsel kanıttır. Bugün tüm Android akışları yeniden PASS sayılmadı. Test ekran çözünürlüğü eski durumuna döndürüldü ve yalnız başlatılan emülatör kapatıldı; kayıtlar silinmedi.
 - Mevcut uygulama kodu/native bağımlılıklar APK tabanından beri aynı olduğundan sırf bu belge güncellemesi için yeni APK gerekmez. Expo önerisi uygulanırsa yeni APK gerekir.
 
+### 3 Aralık 2026 - emülatör tanısı ve native test denemesi
+
+- Mevcut APK kullanıldı; yerel dosyanın ve emülatörde kurulu `base.apk` dosyasının SHA-256 değeri yukarıdaki doğrulanmış değerle aynı. Yeni APK üretilmedi; uygulama kaynakları, Expo ve bağımlılıklar değiştirilmedi.
+- Başlangıçta Windows'ta yaklaşık **280 MiB** boş fiziksel RAM vardı. Öğrenci kullanılmayan programları kendisi kapattıktan sonra yaklaşık **7,1 GiB** kullanılabilir oldu. Bu bellek boşaltma aşamasında agent hiçbir Windows programını/sistem işlemini kapatmadı; eski AVD daha sonra öğrencinin açık onayıyla normal kapatıldı.
+- AVD `NobelChemistry_Phase7` ve verileri korundu. `-read-only`, `-no-snapshot`, 2048 MiB RAM, 720×1560 ekran, SwiftShader ve Vulkan kapalı profil denendi. Asıl cache dosyasını silmek/onarmak yerine ayrı bir geçici test cache'i kullanıldı. Veri silme, fabrika ayarı, AVD yeniden oluşturma veya `pm clear` yapılmadı.
+- Tanı sırasında ANGLE, Android/uygulama başlamadan OpenGLES başlatma hatası verdi. Başka bir denemede QEMU mevcut cache QCOW2 dosyasını açarken refcount hatası verdi. Ayrı cache ile Android açıldı. Bu bulgu tek başına disk bozulmasını kanıtlamaz; orijinal cache değiştirilmedi.
+- **Uygulamadan önce sistem ANR'leri doğrulandı:** Android logcat içinde `com.android.systemui` için **16:40:14.512**, gerekçe `executing service ...SystemUIAuxiliaryDumpService`; Nobel Kimya için `START ...MainActivity` **16:40:55.229**. Aynı log saatinde yaklaşık **41 saniye önce** sistem sorunu vardı. Dialer, klavye ve Google Play Services ANR'leri de uygulama başlatılmadan önce kaydedildi.
+- Android'in bu boot sırasındaki bellek basıncı ölçümünde `some avg10=77.30` görüldü; test durduğunda guest `MemAvailable` yaklaşık 810 MiB idi. Host RAM artırılması tek başına sorunu gidermedi. Bulgular mevcut Android/emülatör ortamında sistem hizmeti ve kaynak sorununu gösterir; tek kök neden kesinleştirilmedi ve Nobel Kimya kaynak hatası kanıtlanmadı.
+- Uygulama ekranı canlı kayıtlarla çizildi; fakat `System UI isn't responding` diyaloğu etkileşimi engelledi. `uiautomator dump` exit **137** ile durdu; logda `Timeout while connecting UiAutomation` ve accessibility/system_server kilit beklemeleri vardı. Aynı emülatörü sonuçsuz biçimde tekrar başlatmaya devam edilmedi.
+
+Eski `NobelChemistry_Phase7` AVD'sindeki bu denemenin 12 native kontrol sonucu:
+
+1. **PARTIAL** - Açılış: `am start` başarılı, Liste çizildi; System UI diyaloğu kararlı etkileşimi engelledi.
+2. **PARTIAL** - Liste/canlı veri: ekran görüntüsünde gerçek isimler ve 2024/2023/2022 yılları görüldü; tam liste etkileşimi doğrulanamadı.
+3. **BLOCKED** - Büyük/küçük harfe duyarsız arama.
+4. **BLOCKED** - Detay ekranı kontrolü.
+5. **BLOCKED** - Ödül yılındaki yaş hesabının native gösterimi.
+6. **BLOCKED** - Yeni kaydı ekleyip çıkarma.
+7. **BLOCKED** - Kaydedilen kaydı Detay'da açma.
+8. **BLOCKED** - Kaydın tam process yeniden başlatmasından sonra korunması.
+9. **BLOCKED** - Açık/koyu mod geçişleri.
+10. **BLOCKED** - Temanın tam process yeniden başlatmasından sonra korunması.
+11. **BLOCKED** - Navigasyon ve Android geri düğmesi.
+12. **BLOCKED** - Ağ kesilmesi, hata ve Tekrar dene.
+
+**Eski AVD'deki bu denemenin tam native sonucu PASS değildir:** 2 PARTIAL, 10 BLOCKED. Önceki JavaScript veya 27 Kasım testleri bu denemenin yerine sayılmadı. Aşağıdaki ayrı AVD testi daha sonra tamamlandı.
+
+Yerel, Git dışındaki kanıt klasörü `bsm447-android-20261203/`: `native-results.json`, `native-run.log`, `before-logcat.txt`, `stopped-logcat.txt`, `stopped.png`, `pre-app-process.json`, `before-recovered-boot.json`, `commands.jsonl`, `recovered-launch-arguments.json`. Ham loglar GitHub'a eklenmez.
+
+### 3 Aralık 2026 - ayrı temiz AVD ile tamamlanan native test
+
+- Öğrencinin açık onayıyla eski AVD normal `adb emu kill` komutuyla kapatıldı. Eski emulator/qemu işlemleri bittikten sonra `NobelChemistry_Stability_20261203` oluşturuldu; iki AVD birlikte çalıştırılmadı. Eski AVD silinmedi, yeniden oluşturulmadı veya Wipe Data uygulanmadı.
+- Başlatmadan önce host'ta yaklaşık 4,5 GiB boş RAM vardı. Yeni profil: kurulu Android 13 / API 33 Google APIs x86_64 imajı, **3072 MiB RAM**, **720×1560**, 2 CPU, SwiftShader ve Vulkan kapalı. Çalışan guest `MemTotal=3043088 kB` ve ekran boyutu doğrulandı.
+- İlk açılışta siyah Home ve UiAutomation `null root node` / exit 137 görüldü. Aynı boot beklenip Home gözlendikten sonra, yeniden başlatma veya ayar değişikliği yapılmadan **üç kararlılık örneği PASS** oldu; bildirim paneli ve Android geri düğmesi de çalıştı. Bu aşamada Nobel Kimya henüz kurulu değildi.
+- Sonra yalnız mevcut onaylı APK kuruldu (`Success`); hem yerel APK hem kurulu `base.apk` SHA-256 değeri yukarıdaki `c5678637…8ff3c0` ile aynıydı. APK yeniden derlenmedi.
+- Test aracı Kaydedilenler'deki açma ve çıkarma düğmelerini aynı adla eşleştirdiği için bir kez durdu. Yalnız Git dışındaki test aracının seçicisi düzeltildi ve aynı kayıt/ekrandan devam edildi; bu duraklama uygulama hatası olarak sayılmadı. Uygulama kaynakları değiştirilmedi.
+
+Gerçek native sonuçlar (**12 PASS, 0 FAIL, 0 BLOCKED**):
+
+1. **PASS** - Uygulama açılışı; doğrulanmış kurulu APK'nın MainActivity ekranı açıldı.
+2. **PASS** - Liste/canlı Chemistry verisi; David Baker 2024, Aleksey Yekimov 2023 ve Carolyn Bertozzi 2022 azalan sırada görüntülendi.
+3. **PASS** - `AZIZ` ve `aziz` aramaları aynı Aziz Sancar sonucunu verdi.
+4. **PASS** - Detay'da seçilen kişi, doğum tarihi/ülke, ödül gerekçesi ve Wikipedia bilgisi doğrulandı.
+5. **PASS** - Aziz Sancar için 1946-09-08, ödül yılı 2015 ve yaklaşık **69 yaş** gösterildi; yıl farkı açıklaması görünürdü.
+6. **PASS** - Aaron Ciechanover test kaydı eklendi, sonra çıkarıldı; tam process yeniden başlatmasından sonra da silinmiş kaldı.
+7. **PASS** - Kaydedilenler'den Aaron Ciechanover kaydı doğru Detay/2004 bilgisiyle açıldı.
+8. **PASS** - Kaydedilen kayıt, iki ayrı tam process kapatma/açma sonrasında korundu.
+9. **PASS** - Aydınlık ve karanlık mod Liste, Kaydedilenler ve Detay'da görüntülendi ve ekran görüntüleri alındı.
+10. **PASS** - Her iki tema ayrı ayrı `am force-stop` ve yeni process ile açılıştan sonra korundu; farklı PID'ler kaydedildi.
+11. **PASS** - Bottom Tabs, Stack Detay ve Android geri düğmesi çalıştı; geri dönüşte filtreli Liste korundu.
+12. **PASS** - Yalnız test AVD'sinde ağ kapatılınca hata/Tekrar dene gösterildi; kaydedilen Detay çevrimdışı açıldı. Önceki Wi-Fi ve mobil veri ayarları geri yüklenince Tekrar dene canlı Liste'yi getirdi.
+
+- Test sonunda yeni test kaydı silindi, ilk tema ve bağlantı ayarları geri getirildi. Kayıt/tema testleri yalnız React yeniden render'ı değil, gerçek uygulama process yeniden başlatmalarıyla yapıldı.
+- Son SHA-256 karşılaştırmasında **70 korunan proje dosyası** (uygulama/bağımlılıklar, README, APK, ZIP ve yerel REQUIREMENTS dahil) aynı kaldı. Eski AVD'nin config, userdata, şifreleme anahtarı dosyaları ve kayıt INI'si de normal kapatma sonrası alınan manifest ile birebir aynıydı; sonuçlar `preservation-verification.json` içindedir. Native test oturumunda depoda yalnız bu kontrol belgesi değiştirildi; staging/commit/push yapılmadı. Test sonunda yeni AVD inceleme için açık bırakıldı, eski AVD kapalıydı.
+- Bu test sırasında System UI diyaloğu tekrarlanmadı. Loglarda Google Play Services ANR'si de bulundu; bu, Nobel Kimya veya System UI ANR'si diye sunulmaz. Uygulamanın exit kayıtları testteki kullanıcı isteği/force-stop nedenlerini gösterdi. Eski AVD'deki uygulamadan önce başlayan sistem ANR'si ve ayrı AVD'de aynı APK'nın çalışması ortam/kaynak sorununu destekler; tek kök neden kesinleşmedi.
+- Fiziksel Android telefon bu oturumda test edilmedi. Bu sonuç onaylı APK'nın bu Android 13 AVD'sindeki belirtilen akışları içindir; bütün cihazlar veya Expo Go uyumluluğu için genel garanti değildir. Expo güncellemesi uygulanmadı.
+
+Kanıtlar yerel, Git dışındaki `D:\CodexTemp\bsm447-android-20261203\clean-avd\` klasöründedir: `systemui-preflight.json` (ilk engel), `systemui-settled-preflight.json` (üç PASS), `apk-install.json`, `native-results.json`, `native-run.log`, `native-resume.log`, `commands.jsonl`, `after-logcat.txt`, `after-activity-exit.txt`, `final-anr-crash-events.txt`; ekranlar `liste.png`, `detay.png`, `kaydedilenler.png`, `dark.png`, `light.png`, `saved-dark.png`, `saved-light.png`, `detail-dark.png`, `detail-light.png`, `offline.png`, `final.png`. Ham loglar depoya eklenmez.
+
+Yayın öncesindeki Git kontrolünde yerel/uzak HEAD `a8d40f7` ve geçerli tarih aralığında **11 commit / 8 farklı gün** doğrulandı; o anda **2 gün daha** gerekiyordu. Native test oturumunda commit/push yapılmadı. Öğrenci daha sonra 3 Aralık 2026'da yalnız bu belgenin normal commit/push işlemini onayladı; yayın sonrası gün sayısı Git geçmişinden ayrıca doğrulanır. Onaylanan mesaj: `APK'nin Android test sonuçlarını belgeledim`.
+
 ## README, görseller ve bağlantılar
 
 - PASS - Öğrenci no, K08-b Kimya, ek kural 7, AsyncStorage 2.2.0 ve gerekli bağlantılar README'de mevcut.
@@ -78,7 +139,7 @@ Resmî başvuru: [Expo sürüm yükseltme rehberi](https://docs.expo.dev/workflo
 **READY AFTER MANUAL ACTIONS - bugün henüz teslim için hazır değildir.**
 
 1. Expo paket önerisinin native etkisini inceleyip güncelleme kararını verin; uygulanırsa yeni Doctor/test/APK kontrolleri tamamlanmalı.
-2. Kararlı bir Android ortamında üç ekran, arama, kaydetme/çıkarma ve tam yeniden açılışta kayıt/tema kalıcılığını tekrar gösterin. Telefonda Expo Go/SDK uyumu, klavye ve performansı kontrol edin.
+2. Üç ekran, arama, kaydetme/çıkarma, geri düğmesi, ağ hatası/tekrar dene ve tam process yeniden açılışında kayıt/tema kalıcılığı 3 Aralık'ta ayrı Android 13 AVD'sinde **12/12 PASS** ile tamamlandı. Fiziksel telefonda Expo Go/SDK uyumu, klavye ve performans ayrıca kontrol edilmelidir.
 3. Bu belge çalışmasının sekizinci gün olarak kaydedilmesinden sonra kalan iki farklı gerçek Git çalışma gününü tamamlayın. Gelecek commit/push işlemleri için ayrı açık izin gereklidir; tarih değiştirilmez.
 4. Son onaylı kaynak ile ZIP/README/APK tutarlılığını doğrulayın. OBİS'e öğrenci yükleyip başarılı teslimi bizzat doğrular. Son tarih: **15 Aralık 2026, 23.59 Türkiye saati**.
 5. 17 Aralık kontrolündeki 150 saniyelik canlı görev ve kod açıklamasını desteksiz çalışın; saat OBİS'ten takip edilir.
