@@ -116,6 +116,20 @@ Kanıtlar yerel, Git dışındaki `D:\CodexTemp\bsm447-android-20261203\clean-av
 
 Yayın öncesindeki Git kontrolünde yerel/uzak HEAD `a8d40f7` ve geçerli tarih aralığında **11 commit / 8 farklı gün** doğrulandı; o anda **2 gün daha** gerekiyordu. Native test oturumunda commit/push yapılmadı. Öğrenci daha sonra 3 Aralık 2026'da yalnız bu belgenin normal commit/push işlemini onayladı; yayın sonrası gün sayısı Git geçmişinden ayrıca doğrulanır. Onaylanan mesaj: `APK'nin Android test sonuçlarını belgeledim`.
 
+## 4 Aralık 2026 - Expo uyumluluk incelemesi ve kararlı sürüm kararı
+
+- **ONAYLI SÜRÜM: Expo 58.0.26.** Mevcut APK 3 Aralık'ta ayrı Android 13 emülatöründe **12/12 native PASS** aldı; fiziksel telefon testi değildir. Bugünkü mevcut kaynak unit testleri **105/105 PASS**. Uygulama kodu, onaylı package/lockfile, APK ve ZIP değiştirilmedi.
+- Mevcut sürümde Doctor tekrar sonucu **19/20**, exit 1; tek kalan başarısız kontrol `expo 58.0.26` yerine **~58.1.1** önerilmesidir. `expo install --check` exit 1 verdi. İlk Doctor çalışmasındaki ek TLS/şema erişim hatası tekrarında geçti. Resmî SDK 58 uzak sürüm haritası ~58.1.1 öneriyor; ~58.0.26 aralığı bunu kapsamaz. Bu uyarı gizlenmedi ve çözülmüş sayılmadı.
+- Git dışındaki izole **Expo 58.1.1 adayı**: Doctor 1.21.9 **20/20 PASS**, install check exit 0, unit **105/105 PASS**, gerçek Metro web paketi/JSDOM çalışma kontrolleri **20/20 PASS**. Web kalıcılık testleri Android process testi değildir. Aday ana projeye uygulanmadı.
+- Adayda expo-modules-core **58.1.0 → 58.2.1**, expo-modules-jsi **58.0.23 → 58.0.24**, expo-file-system **58.0.14 → 58.0.16** ve native kaynaklar değişiyor. JavaScript başarısı yeni APK'nın native doğrulaması yerine geçmez; adayın kabulü için ayrı APK ve Android testi gerekir.
+- **EAS DURUMU - kontrol anında deneysel Build oluşturulmamış:** resmî EAS CLI 27.11.0 ile `build:list --platform android --limit 10 --json --non-interactive` exit 0 verdi. Listede yalnız **27 Kasım 2026**, `preview`, **FINISHED**, ID `4e0402c9-d387-4754-bc9e-804a9c20ea90` vardı. Bu eski onaylı APK'nın build'idir; adayın sonucu değildir. Deneysel build ID'si/APK/boyut/SHA-256 yok; aday kuyrukta, başarısız veya tamamlandı diye raporlanamaz.
+- Yerel EAS isteği (PID 28688) arşiv yükleme ve fingerprint hesabından sonra bekledi; son kontrolde süreç artık mevcut değildi. Komut sonuç kaydı **4 Aralık 21:28:13 (+03), exit 1** ve `getaddrinfo ENOTFOUND api.expo.dev` DNS hatasını gösterdi. Süreç kendiliğinden sonlandı; agent tarafından durdurulmadı. Resmî CLI ile tekrar okunan geçmişte yine yalnız eski build vardı: deneysel istek başarısız, sunucuda deneysel build oluşturulmamış. Bu, Android derleme/test hatası değildir. Yeni build gönderilmedi veya mevcut build iptal edilmedi.
+- Eski build kaydındaki `expirationDate` **11 Aralık 2026 17:30 UTC** olarak döndü. Bu, mevcut APK bağlantısının şu anda bozuk olduğunu göstermez; ancak 15 Aralık teslimine kadar erişilebilirliği ayrıca güvenceye alınmalıdır. Bu oturumda README bağlantısı veya APK değiştirilmedi.
+- **Native aday testleri: 12 BLOCKED, 0 uygulanmış test.** Yaklaşık **4,38 GiB** boş host RAM ile ayrı `NobelChemistry_Expo5811_20261204` AVD'si Android 13, 3072 MiB RAM ve 720×1560 olarak açıldı. İlk Home örneği geçti; sonra **APK kurulmadan önce System UI isn't responding** görüldü. Paket yokluğu ayrıca doğrulandı. Bu bulgu Expo 58.1.1 uygulama hatası diye etiketlenmez; tek kök neden kesinleşmedi.
+- Öğrencinin onayıyla yalnız bu deneysel AVD normal `adb emu kill` ile kapatıldı; bağlantısının kesildiği doğrulandı. Wipe Data/Factory Reset, veri silme, diğer emülatörleri açma veya kapatma yapılmadı. Deneysel kopya ve kanıtlar korunuyor. **Karar: native doğrulanmış eski sürüm korunur; deneysel güncelleme onaylanmaz.**
+- Yerel kanıt klasörü: `D:\CodexTemp\bsm447-expo-20261204\`. İlgili kayıtlar: `baseline-doctor-retry.log`, `candidate-doctor.log`, `candidate-unit.log`, `candidate-runtime.log`, `runtime-results.json`, `native-source-delta.json`, `experimental-eas-submit.log`, `experimental-eas-submit-result.json`, `final-official-eas-history.log`, `publication-official-eas-history.log`, `native/systemui-preflight.json`, `native/apk-absence-proof.json`, `native/preinstall-systemui-anr.png`, `native/native-results.json`, `native/normal-shutdown.json`. Ham loglar, imzalı geçici URL'ler, kimlik bilgileri ve deneysel dosyalar depoya eklenmez.
+- Yayın öncesi Git durumu: **12 commit / 9 gerçek gün**, HEAD `9b46d5a`; bu inceleme henüz commit edilmedi. Önerilen anlamlı mesaj: `Expo uyumluluk testlerini belgeledim`. Commit/push öğrenci onayını bekler; tarihler veya geçmiş değiştirilmez.
+
 ## README, görseller ve bağlantılar
 
 - PASS - Öğrenci no, K08-b Kimya, ek kural 7, AsyncStorage 2.2.0 ve gerekli bağlantılar README'de mevcut.
@@ -138,9 +152,9 @@ Yayın öncesindeki Git kontrolünde yerel/uzak HEAD `a8d40f7` ve geçerli tarih
 
 **READY AFTER MANUAL ACTIONS - bugün henüz teslim için hazır değildir.**
 
-1. Expo paket önerisinin native etkisini inceleyip güncelleme kararını verin; uygulanırsa yeni Doctor/test/APK kontrolleri tamamlanmalı.
+1. Expo kararı 4 Aralık'ta verildi: native doğrulanmış **58.0.26 korunur**, ~58.1.1 uyumluluk uyarısı açık sınırlama olarak belgelenir. Güncelleme ertelendi; gelecekte ayrı APK/native test olmadan uygulanmaz. Deneysel EAS isteği DNS hatasıyla kendiliğinden sonlandı; yeni build oluşturulmadı.
 2. Üç ekran, arama, kaydetme/çıkarma, geri düğmesi, ağ hatası/tekrar dene ve tam process yeniden açılışında kayıt/tema kalıcılığı 3 Aralık'ta ayrı Android 13 AVD'sinde **12/12 PASS** ile tamamlandı. Fiziksel telefonda Expo Go/SDK uyumu, klavye ve performans ayrıca kontrol edilmelidir.
-3. Bu belge çalışmasının sekizinci gün olarak kaydedilmesinden sonra kalan iki farklı gerçek Git çalışma gününü tamamlayın. Gelecek commit/push işlemleri için ayrı açık izin gereklidir; tarih değiştirilmez.
+3. Yayın öncesi kontrolde Git'te **9 gerçek gün** vardı. Bugünkü gerçek incelemenin dokümantasyonu onaylanıp doğal tarihiyle commit/push edilirse 10. gün ayrıca geçmişten doğrulanır; yalnız belge değişikliğiyle tamamlanmış sayılmaz. Commit/push için açık izin gerekir; tarih değiştirilmez.
 4. Son onaylı kaynak ile ZIP/README/APK tutarlılığını doğrulayın. OBİS'e öğrenci yükleyip başarılı teslimi bizzat doğrular. Son tarih: **15 Aralık 2026, 23.59 Türkiye saati**.
 5. 17 Aralık kontrolündeki 150 saniyelik canlı görev ve kod açıklamasını desteksiz çalışın; saat OBİS'ten takip edilir.
 
