@@ -12,7 +12,7 @@ Sakarya Üniversitesi BSM447 Mobil Uygulama Geliştirme dersi dönem ödevi.
 
 ## Projenin mevcut durumu
 
-Phase 1–6 uygulandı; Phase 7 için imzalı APK, Android emülatör testi, gerçek ekran görüntüleri ve ekran kaydı hazırlandı. Phase 8 için 30 canlı sınav görevini kapsayan ayrı çalışma rehberi ve örnek çözümler hazırlandı. Uygulamanın görünen adı **Nobel Kimya**. Süreli kişisel prova, fiziksel telefon testi ve OBİS teslimi öğrenci tarafından tamamlanmalıdır.
+Uygulamanın adı **Nobel Kimya**. İmzalı Android APK, üç ekran görüntüsü ve ekran kaydı hazır. Canlı sınav için 30 görevin örnekleri ayrı çalışma rehberinde yer alıyor. Sırada sunum cihazında Expo Go ile deneme, süreli prova ve OBİS teslimi var.
 
 Çalışan özellikler:
 
@@ -77,7 +77,13 @@ npm test
 
 ## Doğrulama
 
-- 2 Aralık 2026: [Son teslim kontrolü](docs/SON_KONTROL.md). `npm test` **105/105**, güncel kaynakla Metro/JSDOM **20/20**; `expo-doctor` **19/20**, `expo install --check` Expo `58.0.26 → ~58.1.0` farkıyla başarısız. APK indirme/hash ve emülatöre kurulum doğrulandı; tam Android tekrarı `System UI` ANR nedeniyle **BLOCKED**. En az 10 farklı gerçek Git çalışma günü şartı henüz tamamlanmadı; proje bugün teslim için hazır sayılmaz. Bu oturumda yalnız inceleme belgelerinin commit/push işlemi onaylandı; Expo ve Android doğrulaması ayrı oturuma bırakıldı.
+- **13 Aralık 2026** · Bağlantı düzeltmesinden önce `f14f247` sürümünde 10 farklı günde 13 commit vardı. Böylece en az 10 commit ve 10 farklı gün koşulu sağlandı. Süresi dolan EAS indirme bağlantısı yerine aynı imzalı APK GitHub Releases üzerinden yayımlandı. Herkese açık bağlantıdan indirilen dosyanın boyutu ve SHA-256 değeri yerel APK ile eşleşti.
+- **13 Aralık 2026** · Temiz kopyada 105 birim testi ve Metro/JSDOM ortamında 20 çalışma kontrolü geçti. Expo Doctor ile yapılan 20 denetimin 19’u geçti. Expo, expo-status-bar, react-native ve react-native-screens sürüm farkları nedeniyle `expo install --check` başarısız oldu. Bağımlılıklar değiştirilmedi.
+- **3 Aralık 2026** · İmzalı APK, ayrı bir Android 13 emülatöründe 12/12 kontrolden geçti. Uygulama tamamen durdurulup yeniden açıldığında kayıtlar ve her iki tema tercihi korundu. Çevrimdışı kayıt açma ve bağlantı geri geldiğinde yeniden deneme de doğrulandı.
+
+### Önceki doğrulama notları
+
+- 2 Aralık 2026: [Son teslim kontrolü](docs/SON_KONTROL.md). `npm test` **105/105**, o günkü kaynakla Metro/JSDOM **20/20**; `expo-doctor` **19/20**, `expo install --check` Expo `58.0.26 → ~58.1.0` farkıyla başarısız. APK indirme/hash ve emülatöre kurulum doğrulandı; tam Android tekrarı `System UI` ANR nedeniyle **BLOCKED**. O tarihte 10 farklı gün koşulu henüz sağlanmamıştı. Android ve Expo kontrolleri sonraki günlerde sürdürüldü.
 - 28 Kasım 2026: `npm test` **105/105**; ayrı eğitim kopyalarında **30/30 patch** uygulama/geri alma kontrolü, Metro web derlemesi ve görev grubu kontrolü başarılı. Kapsam ve telefon testi sınırları [Phase 8 raporunda](docs/pratik/DOGRULAMA.md).
 - 27 Kasım 2026: `npm test` **105/105** başarılı. Git arşivinden ayrı klasöre çıkarılan kaynakta `npm ci` ve aynı **105/105** test de başarılı.
 - 27 Kasım: EAS `preview` APK derlemesi başarılı; arşiv bütünlüğü, paket/sürüm bilgileri ve APK v2 imzası doğrulandı.
@@ -89,8 +95,7 @@ npm test
 
 ## Tamamlanacak işler
 
-- Fiziksel Android telefonda klavye, performans, büyük yazı boyutu ve başlatıcı simgesi kontrolü.
-- En az 10 gerçek farklı günde anlamlı Git çalışması şartını tamamlama; tarihler değiştirilmez.
+- Sunum cihazında Expo Go ile projeyi açma ve canlı değişikliği deneme. Fiziksel Android telefonda klavye, performans, büyük yazı boyutu ve başlatıcı simgesi ayrıca kontrol edilebilir.
 - OBİS'e ZIP yükleme ve başarılı teslimi kişisel olarak doğrulama.
 - Canlı sınav için 30 görevi ayrı kopyada, desteksiz ve süre tutarak kendin uygulama.
 
@@ -110,7 +115,7 @@ npm test
 
 ## APK indirme bağlantısı
 
-[Nobel Kimya 1.0.0 APK indir](https://expo.dev/artifacts/eas/-T7817AdA-wSITDPi0DvzWWYl6-ZtshGEQx8hCqFG1o.apk)
+[Nobel Kimya 1.0.0 APK indir](https://github.com/khalidAlmuanen/bsm447-odev-G211210575/releases/download/v1.0.0/G211210575_v1.0.0.apk)
 
 [EAS build ayrıntıları](https://expo.dev/accounts/khalid_almuanen/projects/nobel-chemistry/builds/4e0402c9-d387-4754-bc9e-804a9c20ea90)
 
